@@ -12,6 +12,8 @@ import ApiErrorNotice from '../components/ApiErrorNotice'
 import { strings } from '../strings'
 import { computeStats } from '../stats'
 
+const PROGRESS_STEP = 10
+
 type DashboardProps = {
   books: Book[]
 
@@ -31,7 +33,10 @@ function Dashboard({ books, onUpdateProgress, onNavigate }: DashboardProps) {
 
     if (!selectedBook || selectedBook.progress >= 100) return
 
-    const nextProgress = Math.min(selectedBook.progress + 1, 100)
+    const nextProgress = Math.min(
+      100,
+      selectedBook.progress + PROGRESS_STEP
+    )
     setError(null)
     setServerWaking(false)
     const wakingTimer = window.setTimeout(() => {
@@ -218,7 +223,10 @@ function Dashboard({ books, onUpdateProgress, onNavigate }: DashboardProps) {
                   >
                     {book.progress >= 100
                       ? strings.dashboard.completed
-                      : `${strings.dashboard.addProgress} (${book.progress}${strings.dashboard.percentSuffix})`}
+                      : strings.dashboard.addProgress(
+                          PROGRESS_STEP,
+                          book.progress
+                        )}
                   </button>
                 </div>
               ))}
