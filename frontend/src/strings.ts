@@ -19,8 +19,9 @@ export const strings = {
     greetingDescription: 'Keep your reading journey going.',
     continueReading: 'Continue Reading',
     completed: 'Completed',
-    addProgress: (step: number, progress: number) =>
-      `Add ${step}% progress (${progress}%)`,
+    progressFor: 'Progress for {title}',
+    progressValueText: '{value} percent',
+    saveProgress: 'Save',
     statisticsHeading: 'Reading statistics',
     totalBooks: 'Total books',
     readingBooks: 'Reading',

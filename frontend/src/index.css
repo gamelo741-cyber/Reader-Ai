@@ -158,6 +158,64 @@
   overflow-wrap: anywhere;
 }
 
+.progress-control {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 12px;
+}
+
+.progress-control-label {
+  overflow-wrap: anywhere;
+}
+
+.progress-control-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.progress-control-inputs input[type='range'] {
+  flex: 1 1 140px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.progress-control-inputs input[type='number'] {
+  box-sizing: border-box;
+  width: 5rem;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid #d6d0c5;
+  border-radius: 8px;
+  background: #fffefa;
+  color: #252525;
+  font: inherit;
+}
+
+.progress-control-inputs button {
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #555b45;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+.progress-control-inputs button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.dashboard-completed {
+  margin-bottom: 0;
+  font-weight: bold;
+}
+
 .dashboard-statistics {
   display: grid;
   gap: 16px;

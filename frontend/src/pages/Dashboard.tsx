@@ -1,18 +1,14 @@
 import { useMemo, useState } from 'react'
 
 import Sidebar from '../components/Sidebar'
-
 import Header from '../components/Header'
-
 import BookCard from '../components/BookCard'
-
+import ProgressControl from '../components/ProgressControl'
 import type { Book } from '../types'
 import { ApiError } from '../api'
 import ApiErrorNotice from '../components/ApiErrorNotice'
 import { strings } from '../strings'
 import { computeStats } from '../stats'
-
-const PROGRESS_STEP = 10
 
 type DashboardProps = {
   books: Book[]
@@ -22,41 +18,53 @@ type DashboardProps = {
   onNavigate: (page: 'Dashboard' | 'Library') => void
 }
 
+type ProgressFailure = {
+  bookId: number
+  progress: number
+  error: ApiError
+}
+
 function Dashboard({ books, onUpdateProgress, onNavigate }: DashboardProps) {
   const stats = useMemo(() => computeStats(books), [books])
-  const [error, setError] = useState<ApiError | null>(null)
   const [serverWaking, setServerWaking] = useState(false)
-  const [failedBookId, setFailedBookId] = useState<number | null>(null)
+  const [progressFailure, setProgressFailure] =
+    useState<ProgressFailure | null>(null)
+  const [pendingBookIds, setPendingBookIds] = useState<Set<number>>(
+    () => new Set()
+  )
 
-  async function increaseProgress(id: number) {
-    const selectedBook = books.find(book => book.id === id)
-
-    if (!selectedBook || selectedBook.progress >= 100) return
-
-    const nextProgress = Math.min(
-      100,
-      selectedBook.progress + PROGRESS_STEP
-    )
-    setError(null)
+  async function saveProgress(id: number, progress: number) {
+    setProgressFailure(null)
     setServerWaking(false)
+    setPendingBookIds(currentIds => new Set(currentIds).add(id))
     const wakingTimer = window.setTimeout(() => {
       setServerWaking(true)
     }, 5_000)
 
     try {
-      await onUpdateProgress(id, nextProgress)
-      setFailedBookId(null)
+      await onUpdateProgress(id, progress)
     } catch (requestError) {
       if (requestError instanceof ApiError) {
-        setError(requestError)
-        setFailedBookId(id)
-      } else {
-        throw requestError
+        setProgressFailure({ bookId: id, progress, error: requestError })
       }
+      throw requestError
     } finally {
       window.clearTimeout(wakingTimer)
       setServerWaking(false)
+      setPendingBookIds(currentIds => {
+        const nextIds = new Set(currentIds)
+        nextIds.delete(id)
+        return nextIds
+      })
     }
+  }
+
+  function retryProgress(failure: ProgressFailure) {
+    void saveProgress(failure.bookId, failure.progress).catch(error => {
+      if (!(error instanceof ApiError)) {
+        throw error
+      }
+    })
   }
 
   return (
@@ -67,17 +75,6 @@ function Dashboard({ books, onUpdateProgress, onNavigate }: DashboardProps) {
         <Header />
 
         {serverWaking && <p>{strings.app.serverWaking}</p>}
-        {error && (
-          <ApiErrorNotice
-            error={error}
-            onRetry={() => {
-              if (failedBookId !== null) {
-                void increaseProgress(failedBookId)
-              }
-            }}
-          />
-        )}
-
         <section className="dashboard-statistics">
           <h2>{strings.dashboard.statisticsHeading}</h2>
 
@@ -217,17 +214,23 @@ function Dashboard({ books, onUpdateProgress, onNavigate }: DashboardProps) {
                     progress={book.progress}
                   />
 
-                  <button
-                    onClick={() => increaseProgress(book.id)}
-                    disabled={book.progress >= 100}
-                  >
-                    {book.progress >= 100
-                      ? strings.dashboard.completed
-                      : strings.dashboard.addProgress(
-                          PROGRESS_STEP,
-                          book.progress
-                        )}
-                  </button>
+                  {book.progress >= 100 && (
+                    <p className="dashboard-completed">
+                      {strings.dashboard.completed}
+                    </p>
+                  )}
+                  <ProgressControl
+                    bookTitle={book.title}
+                    onSave={progress => saveProgress(book.id, progress)}
+                    pending={pendingBookIds.has(book.id)}
+                    value={book.progress}
+                  />
+                  {progressFailure?.bookId === book.id && (
+                    <ApiErrorNotice
+                      error={progressFailure.error}
+                      onRetry={() => retryProgress(progressFailure)}
+                    />
+                  )}
                 </div>
               ))}
             </div>
