@@ -27,6 +27,12 @@ function ProgressControl({
     '{title}',
     bookTitle
   )
+  const progressSliderLabel = strings.dashboard.progressSliderFor.replace(
+    '{title}',
+    bookTitle
+  )
+  const progressPercentageLabel =
+    strings.dashboard.progressPercentageFor.replace('{title}', bookTitle)
 
   useEffect(() => {
     if (previousValue.current !== value) {
@@ -79,7 +85,7 @@ function ProgressControl({
       </label>
       <div className="progress-control-inputs">
         <input
-          aria-label={progressLabel}
+          aria-label={progressSliderLabel}
           aria-valuetext={strings.dashboard.progressValueText.replace(
             '{value}',
             String(rangeValue)
@@ -93,7 +99,7 @@ function ProgressControl({
           value={rangeValue}
         />
         <input
-          aria-label={progressLabel}
+          aria-label={progressPercentageLabel}
           disabled={pending}
           id={`${inputId}-number`}
           max={100}

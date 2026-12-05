@@ -20,6 +20,8 @@ export const strings = {
     continueReading: 'Continue Reading',
     completed: 'Completed',
     progressFor: 'Progress for {title}',
+    progressSliderFor: 'Progress slider for {title}',
+    progressPercentageFor: 'Progress percentage for {title}',
     progressValueText: '{value} percent',
     saveProgress: 'Save',
     statisticsHeading: 'Reading statistics',
