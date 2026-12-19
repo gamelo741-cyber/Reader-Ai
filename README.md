@@ -94,6 +94,8 @@ Install dependencies:
 npm install
 ```
 
+Run frontend unit tests from the `frontend/` directory with `npm test`.
+
 Start the development server:
 
 ```bash

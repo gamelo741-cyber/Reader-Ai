@@ -1,4 +1,5 @@
 import type { Book, BookStatus } from './types'
+import { getBookStatus } from './bookStatus'
 
 export type ReadingStats = {
   total: number
@@ -6,10 +7,6 @@ export type ReadingStats = {
   completionRate: number
   averageReadingProgress: number | null
   closestToFinishing: Book | null
-}
-
-function getBookStatus(book: Book): BookStatus {
-  return book.status ?? 'want_to_read'
 }
 
 function getClampedProgress(progress: unknown): number | null {

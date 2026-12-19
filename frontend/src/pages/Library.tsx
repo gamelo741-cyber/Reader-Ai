@@ -13,6 +13,7 @@ import {
 import { ApiError } from '../api'
 import ApiErrorNotice from '../components/ApiErrorNotice'
 import { strings } from '../strings'
+import { getBookStatus, isBookStatus } from '../bookStatus'
 
 type StatusFilter = BookStatus | 'all'
 
@@ -42,14 +43,6 @@ type LibraryProps = {
   ) => Promise<void>
   onDeleteBook: (id: number) => Promise<void>
   onNavigate: (page: 'Dashboard' | 'Library') => void
-}
-
-function getBookStatus(book: Book): BookStatus {
-  return book.status ?? 'want_to_read'
-}
-
-function isBookStatus(value: string): value is BookStatus {
-  return STATUS_ORDER.some(status => status === value)
 }
 
 function isSortOption(value: string): value is SortOption {
